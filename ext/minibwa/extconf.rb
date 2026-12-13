@@ -26,36 +26,31 @@ core = %w[
 # own, so no extra flag is needed there.
 ksw2 = %w[ksw2_extz2_sse ksw2_extd2_sse ksw2_ll_sse]
 
-# Suffix array construction, needed only by Index.build.
+# Suffix array construction for indexing.
 sais = %w[libsais libsais64]
 
-# Deliberately NOT compiled:
-#
-#   index.c       mb_index_build.c #includes it to reach the static
-#                 mb_bwt_libsais(); compiling it too would define every
-#                 symbol in it twice.
-#   bwtgen.c      GPL, and the low-memory BWT construction they implement is
-#   QSufSort.c    not offered by this gem. Keeping them out keeps it MIT.
-#   mimalloc/     replaces malloc process-wide, which is not something a Ruby
-#                 extension may do to its host. See HAVE_KALLOC below.
-#   main.c        the command line tool.
-#   fastmap.c
-#   map-main.c
-#   bseq.c        FASTX reading and thread pool for the CLI; reading sequences
-#   kthread.c     is the caller's job in Ruby.
+# index.c is compiled separately for the CLI. In the Ruby extension,
+# mb_index_build.c includes it to reach the static mb_bwt_libsais().
+# Both targets use kalloc and omit the GPL low-memory BWT sources.
+cli_srcs = %w[main index map-main fastmap bseq kthread]
+cli_name = 'minibwa-cli$(EXEEXT)'
+$cleanfiles.concat([cli_name, *cli_srcs.map { |name| "#{name}.o" }])
 
 binding_srcs = %w[minibwa mb_options mb_index mb_index_build mb_buffer mb_hit]
+shared_srcs = core + ksw2 + sais
+windows = /mingw|mswin/i.match?(RUBY_PLATFORM)
 
 # Upstream uses the POSIX mmap API to load indexes. Keep the vendored sources
 # untouched and provide that small API surface locally when building with
 # MinGW, where <sys/mman.h> is not available.
-if /mingw|mswin/i.match?(RUBY_PLATFORM)
-  binding_srcs << 'win_mman'
+compat_srcs = []
+if windows
+  compat_srcs << 'win_mman'
   $INCFLAGS << ' -I$(srcdir)/compat'
 end
 
-$srcs = binding_srcs.map { |f| "#{f}.c" } +
-        (core + ksw2 + sais).map { |f| "minibwa/#{f}.c" }
+$srcs = (binding_srcs + compat_srcs).map { |f| "#{f}.c" } +
+        shared_srcs.map { |f| "minibwa/#{f}.c" }
 $objs = $srcs.map { |f| "#{File.basename(f, '.c')}.o" }
 $VPATH << '$(srcdir)/minibwa'
 
@@ -67,6 +62,11 @@ $INCFLAGS << ' -I$(srcdir)'
 # l2bit.c reads FASTA through kseq/gzip.
 abort 'zlib is required' unless have_header('zlib.h') && have_library('z', 'gzopen')
 have_library('m', 'log')
+
+binding_libs = $libs
+abort 'pthread is required' unless have_header('pthread.h') && have_library('pthread', 'pthread_create')
+cli_libs = $libs
+$libs = binding_libs
 
 # --- flags -----------------------------------------------------------------
 
@@ -101,8 +101,8 @@ append_cflags('-fvisibility=hidden')
 
 create_makefile('minibwa/minibwa')
 
-unless sse_cflags.empty?
-  File.open('Makefile', 'a') do |makefile|
+File.open('Makefile', 'a') do |makefile|
+  unless sse_cflags.empty?
     ksw2.each do |source|
       makefile.puts
       makefile.puts "#{source}.o: $(srcdir)/minibwa/#{source}.c"
@@ -110,4 +110,18 @@ unless sse_cflags.empty?
       makefile.puts "\t$(Q) $(CC) $(INCFLAGS) $(CPPFLAGS) $(CFLAGS) #{sse_cflags.join(' ')} $(COUTFLAG)$@ -c $(CSRCFLAG)$<"
     end
   end
+
+  cli_objs = (cli_srcs + shared_srcs + compat_srcs).map { |name| "#{name}.o" }
+  # The Windows child process must be able to start outside the MSYS2 PATH.
+  cli_ldflags = windows ? '-static' : ''
+  makefile.puts <<~MAKE
+
+    all: #{cli_name}
+    install: install-cli
+    .PHONY: install-cli
+    install-cli: #{cli_name} $(TARGET_SO_DIR_TIMESTAMP)
+    \t$(INSTALL_PROG) #{cli_name} "$(RUBYARCHDIR)"
+    #{cli_name}: #{cli_objs.join(' ')}
+    \t$(Q) $(CC) $(ldflags) $(ARCH_FLAG) #{cli_ldflags} $(OUTFLAG)$@ $^ #{cli_libs}
+  MAKE
 end

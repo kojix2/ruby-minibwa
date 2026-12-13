@@ -14,6 +14,7 @@ Gem::Specification.new do |spec|
   upstream = %w[
     kommon kalloc bwt l2bit options seed map-algo lchain align pe cs format
     ksw2_extz2_sse ksw2_extd2_sse ksw2_ll_sse libsais libsais64 index
+    main map-main fastmap bseq kthread
   ].map { |name| "ext/minibwa/minibwa/#{name}.c" }
 
   spec.files = %w[README.md LICENSE.txt ext/minibwa/minibwa/LICENSE.txt] +

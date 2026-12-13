@@ -20,6 +20,10 @@ mkmf.log
 /Makefile
 /ext/**/Makefile
 /ext/**/mkmf.log
+/ext/minibwa/minibwa-cli
+/ext/minibwa/minibwa-cli.exe
+/lib/minibwa/minibwa-cli
+/lib/minibwa/minibwa-cli.exe
 
 # Generated index files (built from test/fixtures/*.fa)
 /test/fixtures/*.l2b

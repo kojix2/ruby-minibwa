@@ -39,4 +39,4 @@ jobs:
         run: |
           gem build minibwa.gemspec
           gem install ./minibwa-*.gem --install-dir "$RUNNER_TEMP/minibwa-gem" --no-document
-          GEM_HOME="$RUNNER_TEMP/minibwa-gem" GEM_PATH="$RUNNER_TEMP/minibwa-gem" ruby -rminibwa -e 'puts Minibwa::VERSION'
+          GEM_HOME="$RUNNER_TEMP/minibwa-gem" GEM_PATH="$RUNNER_TEMP/minibwa-gem" ruby -rminibwa -e 'puts Minibwa::VERSION; exit Minibwa.execute("--version")'

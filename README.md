@@ -22,6 +22,17 @@ bundle exec rake compile
 The extension builds the vendored minibwa sources, including libsais for
 index construction. Expect the first build to take a few minutes.
 
+## Command-line interface
+
+```ruby
+require "minibwa"
+
+Minibwa.execute("--version") # prints the bundled minibwa version
+```
+
+`Minibwa.execute(*args)` runs the bundled `minibwa` command with the caller's
+standard streams and returns its exit code. Pass each CLI argument separately.
+
 ## Usage
 
 Build an index:
