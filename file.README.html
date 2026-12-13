@@ -6,7 +6,7 @@
 <title>
   File: README
   
-    &mdash; Documentation by YARD 0.9.45
+    &mdash; Documentation by YARD 0.9.47
   
 </title>
 
@@ -75,6 +75,13 @@ bundle exec rake compile
 </code></pre>
 <p>The extension builds the vendored minibwa sources, including libsais for
 index construction. Expect the first build to take a few minutes.</p>
+<h2 id="Command_line_interface">Command-line interface</h2>
+<pre class="code ruby"><code class="ruby"><span class='id identifier rubyid_require'>require</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>minibwa</span><span class='tstring_end'>&quot;</span></span>
+
+<span class='const'><span class='object_link'><a href="Minibwa.html" title="Minibwa (module)">Minibwa</a></span></span><span class='period'>.</span><span class='id identifier rubyid_execute'><span class='object_link'><a href="Minibwa.html#execute-class_method" title="Minibwa.execute (method)">execute</a></span></span><span class='lparen'>(</span><span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>--version</span><span class='tstring_end'>&quot;</span></span><span class='rparen'>)</span> <span class='comment'># prints the bundled minibwa version
+</span></code></pre>
+<p><code>Minibwa.execute(*args)</code> runs the bundled <code>minibwa</code> command with the caller's
+standard streams and returns its exit code. Pass each CLI argument separately.</p>
 <h2 id="Usage">Usage</h2>
 <p>Build an index:</p>
 <pre class="code ruby"><code class="ruby"><span class='id identifier rubyid_require'>require</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>minibwa</span><span class='tstring_end'>&quot;</span></span>
@@ -142,9 +149,9 @@ option) are neither compiled nor distributed. See
 <code>ext/minibwa/minibwa/LICENSE.txt</code>.</p></div></div>
 
       <div id="footer">
-  Generated on Sat Aug  8 06:06:18 2026 by
+  Generated on Sun Dec 13 01:25:53 2026 by
   <a href="https://yardoc.org" title="Yay! A Ruby Documentation Tool" target="_parent">yard</a>
-  0.9.45 (ruby-4.0.6).
+  0.9.47 (ruby-4.0.10).
 </div>
 
     </div>
